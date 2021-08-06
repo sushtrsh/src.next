@@ -33,6 +33,10 @@ import org.chromium.components.embedder_support.browser_context.PartitionResolve
 import org.chromium.components.module_installer.util.ModuleUtil;
 import org.chromium.url.GURL;
 
+import org.chromium.base.ContextUtils;
+import org.chromium.chrome.browser.preferences.SharedPreferencesManager;
+import org.chromium.chrome.browser.night_mode.ThemeType;
+
 /**
  * Basic application functionality that should be shared among all browser applications that use
  * chrome layer.

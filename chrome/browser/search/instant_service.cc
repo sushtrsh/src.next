@@ -67,6 +67,7 @@ InstantService::InstantService(Profile* profile)
     return;
 
   most_visited_sites_ = ChromeMostVisitedSitesFactory::NewForProfile(profile_);
+  LOG(INFO) << "[Kiwi] InstantService::InstantService: " << most_visited_sites_;
   if (most_visited_sites_) {
     most_visited_sites_->EnableTileTypes(
         ntp_tiles::MostVisitedSites::EnableTileTypesOptions().with_top_sites(
@@ -93,6 +94,8 @@ InstantService::InstantService(Profile* profile)
                     profile_, chrome::FaviconUrlFormat::kFaviconLegacy));
   content::URLDataSource::Add(profile_,
                               std::make_unique<MostVisitedIframeSource>());
+  content::URLDataSource::Add(profile_,
+                              std::make_unique<NewTabPageSource>());
 
   theme_observation_.Observe(ui::NativeTheme::GetInstanceForNativeUi());
 }
@@ -120,8 +123,10 @@ void InstantService::RemoveObserver(InstantServiceObserver* observer) {
 }
 
 void InstantService::OnNewTabPageOpened() {
+  LOG(INFO) << "[Kiwi] InstantService::OnNewTabPageOpened: " << most_visited_sites_;
   if (most_visited_sites_) {
     most_visited_sites_->Refresh();
+    most_visited_sites_->RefreshTiles();
   }
 }
 
@@ -203,6 +208,7 @@ void InstantService::OnURLsAvailable(
   // Use only personalized tiles for instant service.
   const ntp_tiles::NTPTilesVector& tiles =
       sections.at(ntp_tiles::SectionType::PERSONALIZED);
+  LOG(INFO) << "[Kiwi] InstantService::OnURLsAvailable - tiles: " << tiles.size();
   for (const ntp_tiles::NTPTile& tile : tiles) {
     InstantMostVisitedItem item;
     item.url = tile.url;
@@ -217,6 +223,7 @@ void InstantService::OnURLsAvailable(
 void InstantService::OnIconMadeAvailable(const GURL& site_url) {}
 
 void InstantService::NotifyAboutMostVisitedInfo() {
+  LOG(INFO) << "[Kiwi] InstantService::NotifyAboutMostVisitedInfo";
   for (InstantServiceObserver& observer : observers_)
     observer.MostVisitedInfoChanged(*most_visited_info_);
 }

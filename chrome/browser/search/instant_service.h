@@ -32,6 +32,7 @@
 #if !BUILDFLAG(IS_ANDROID)
 #include "chrome/browser/themes/theme_service_observer.h"
 #endif
+#endif
 
 class InstantServiceObserver;
 class Profile;

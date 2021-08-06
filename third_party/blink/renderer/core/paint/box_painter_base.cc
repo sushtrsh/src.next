@@ -444,7 +444,7 @@ void BoxPainterBase::PaintInsetBoxShadowWithBorderRect(
     const ComputedStyle& style,
     std::optional<BorderShapeReferenceRects> border_shape_rects,
     PhysicalBoxSides sides_to_include) {
-  if (!style.BoxShadow())
+  if (!style.BoxShadow() || info.context.IsDarkModeEnabled())
     return;
 
   if (style.HasBorderShape()) {
@@ -462,7 +462,7 @@ void BoxPainterBase::PaintInsetBoxShadowWithInnerRect(
     const PaintInfo& info,
     const PhysicalRect& inner_rect,
     const ComputedStyle& style) {
-  if (!style.BoxShadow())
+  if (!style.BoxShadow() || info.context.IsDarkModeEnabled())
     return;
   auto bounds = ContouredBorderGeometry::PixelSnappedContouredBorderWithOutsets(
       style, inner_rect, gfx::Outsets());
@@ -580,6 +580,8 @@ void BoxPainterBase::PaintInsetBoxShadow(const PaintInfo& info,
                                          const ContouredRect& bounds,
                                          const ComputedStyle& style,
                                          PhysicalBoxSides sides_to_include) {
+  if (info.context.IsDarkModeEnabled())
+    return;
   GraphicsContext& context = info.context;
 
   const ShadowList* shadow_list = style.BoxShadow();
