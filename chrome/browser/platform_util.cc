@@ -78,6 +78,7 @@ void OpenItem(Profile*,
                      std::move(callback)));
 #endif  // BUILDFLAG(IS_WIN)
 }
+#endif
 
 
 }  // namespace platform_util

@@ -138,6 +138,12 @@ import org.chromium.components.content_settings.ContentSettingValues;
 import org.chromium.chrome.browser.AppMenuBridge;
 import org.chromium.base.Log;
 
+import android.graphics.Color;
+import android.text.SpannableString;
+import android.text.style.RelativeSizeSpan;
+import android.text.style.ForegroundColorSpan;
+import org.chromium.components.browser_ui.site_settings.ContentSettingsResources;
+
 /**
  * Base implementation of {@link AppMenuPropertiesDelegate} that handles hiding and showing menu
  * items based on activity state.
@@ -344,6 +350,7 @@ public abstract class AppMenuPropertiesDelegateImpl implements AppMenuProperties
         MenuItem adblockMenuLabel = menu.findItem(R.id.adblock_id);
         MenuItem adblockMenuCheck = menu.findItem(R.id.adblock_check_id);
 
+        if (currentTab == null || currentTab.getUrl() == null) { if (adblockMenuRow != null) adblockMenuRow.setVisible(false); return ; }
         String url = currentTab.getUrl().getSpec();
         boolean isChromeScheme = url.startsWith(UrlConstants.CHROME_URL_PREFIX)
                 || url.startsWith(UrlConstants.CHROME_NATIVE_URL_PREFIX);
@@ -353,7 +360,8 @@ public abstract class AppMenuPropertiesDelegateImpl implements AppMenuProperties
         // adsEnabled means "adBlockingEnabled"
         boolean itemVisible = canShowAdblockMenu
                 && !isChromeScheme && !currentTab.isNativePage() && !isDistilledPage;
-        adblockMenuRow.setVisible(itemVisible);
+        if (adblockMenuRow != null)
+            adblockMenuRow.setVisible(itemVisible);
         if (!itemVisible) return;
 
         boolean adBlockIsActive = (WebsitePreferenceBridgeJni.get().isContentSettingEnabled(Profile.getLastUsedRegularProfile(), ContentSettingsType.ADS) == false);

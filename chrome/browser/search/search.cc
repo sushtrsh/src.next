@@ -176,6 +176,7 @@ struct NewTabURLDetails {
 
     const bool default_is_google = DefaultSearchProviderIsGoogle(profile);
 
+#if 0
 #if BUILDFLAG(IS_ANDROID)
     const bool is_desktop_android = IsWebUiNtpEnabledForDesktopAndroid();
     GURL local_url(

@@ -470,6 +470,10 @@ public class MainSettings extends ChromeBaseSettingsFragment
             setManagedPreferenceDelegateForPreference(PREF_PASSWORDS);
         }
 
+        Preference safetyCheck = findPreference(PREF_SAFETY_CHECK);
+        if (safetyCheck != null)
+            getPreferenceScreen().removePreference(safetyCheck);
+
         setManagedPreferenceDelegateForPreference(PREF_SEARCH_ENGINE);
 
         // The Notifications preference should lead to the Android Settings notifications page.

@@ -281,6 +281,9 @@
 #include "chrome/renderer/searchbox/searchbox_extension.h"
 #endif
 
+#include "chrome/renderer/searchbox/searchbox.h"
+#include "chrome/renderer/searchbox/searchbox_extension.h"
+
 using autofill::AutofillAgent;
 using autofill::PasswordAutofillAgent;
 using autofill::PasswordGenerationAgent;

@@ -1925,7 +1925,7 @@ void ChromeDownloadManagerDelegate::GenerateUniqueFileNameDone(
       ShowDownloadDialog(
           web_contents, 0 /* total_bytes */,
           DownloadLocationDialogType::NAME_CONFLICT, target_path,
-          base::BindOnce(&OnDownloadDialogClosed, std::move(callback)));
+          base::BindOnce(&OnDownloadDialogClosed, std::move(callback)), last_download_item_);
       return;
     }
 
