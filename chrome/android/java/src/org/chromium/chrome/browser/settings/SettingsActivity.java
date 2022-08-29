@@ -28,6 +28,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
@@ -198,6 +199,9 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
     private @Nullable AppHeaderCoordinator mAppHeaderCoordinator;
 
     private @Nullable List<SettingsIndexData.Entry> mInitialBreadcrumbPath;
+
+    @Nullable
+    private UiConfig mUiConfig;
 
     @SuppressLint("InlinedApi")
     @Override
@@ -609,6 +613,12 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
             GlicHelper.maybeShowGlicTaskInProgressSnackbar(
                     this, mProfile, this, GlicHelper.Caller.SETTINGS_ACTIVITY);
         }
+        if (fragment instanceof AdPersonalizationFragment) {
+            ((AdPersonalizationFragment) fragment).setSnackbarManager(getSnackbarManager());
+        }
+        if (fragment instanceof AdPersonalizationRemovedFragment) {
+            ((AdPersonalizationRemovedFragment) fragment).setSnackbarManager(getSnackbarManager());
+        }
     }
 
     @Override
@@ -901,6 +911,14 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
                             getOnBackPressedDispatcher(),
                             backPressHandler);
         }
+        if (fragment instanceof PrivacySettings) {
+            ((PrivacySettings) fragment).setBottomSheetController(mBottomSheetController);
+            ((PrivacySettings) fragment).setDialogContainer(findViewById(R.id.dialog_container));
+        }
+        if (fragment instanceof AccessibilitySettings) {
+            ((AccessibilitySettings) fragment)
+                    .setDelegate(new ChromeAccessibilitySettingsDelegate());
+        }
     }
 
     private void registerBottomSheetBackPressHandler() {
@@ -1072,5 +1090,10 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
 
     void setMultiColumnSettingsForTesting(@Nullable MultiColumnSettings multiColumnSettings) {
         mMultiColumnSettings = multiColumnSettings;
+    }
+
+    @Override
+    protected ModalDialogManager createModalDialogManager() {
+        return new ModalDialogManager(new AppModalPresenter(this), ModalDialogType.APP);
     }
 }

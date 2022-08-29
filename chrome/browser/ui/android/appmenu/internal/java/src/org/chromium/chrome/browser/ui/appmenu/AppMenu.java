@@ -1176,4 +1176,9 @@ class AppMenu implements OnKeyListener {
                     }
                 });
     }
+
+    /** @param reporter A means of reporting an exception without crashing. */
+    static void setExceptionReporter(Callback<Throwable> reporter) {
+        sExceptionReporter = reporter;
+    }
 }

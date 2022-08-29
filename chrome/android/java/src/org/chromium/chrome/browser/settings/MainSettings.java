@@ -18,6 +18,9 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Parcelable;
 import android.provider.Settings;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
+import android.text.style.SuperscriptSpan;
 import android.view.View;
 
 import androidx.lifecycle.Lifecycle;
@@ -463,6 +466,10 @@ public class MainSettings extends ChromeBaseSettingsFragment
         updateAutofillPreferences();
         updateGlicPreference();
 
+        if (usesUnifiedPasswordManagerUI()) {
+            setManagedPreferenceDelegateForPreference(PREF_PASSWORDS);
+        }
+
         setManagedPreferenceDelegateForPreference(PREF_SEARCH_ENGINE);
 
         // The Notifications preference should lead to the Android Settings notifications page.
@@ -891,6 +898,36 @@ public class MainSettings extends ChromeBaseSettingsFragment
                 && HomepageManager.shouldShowHomepageSettings();
     }
 
+    private boolean shouldShowNewLabelForPasswordsPreference() {
+        return usesUnifiedPasswordManagerUI() && hasChosenToSyncPasswords(SyncService.get())
+                && !UserPrefs.get(Profile.getLastUsedRegularProfile())
+                            .getBoolean(Pref.PASSWORDS_PREF_WITH_NEW_LABEL_USED);
+    }
+
+    // TODO(crbug.com/1217070): remove this method once UPM feature is rolled out.
+    // String should be defined in the layout XML.
+    private CharSequence getPasswordsPreferenceElementTitle() {
+        Context context = getContext();
+        if (shouldShowNewLabelForPasswordsPreference()) {
+            // Show the styled "New" text if the user did not accessed the new Password Manager
+            // settings.
+            return SpanApplier.applySpans(context.getString(R.string.password_settings_title_gpm),
+                    new SpanInfo("<new>", "</new>", new SuperscriptSpan(),
+                            new RelativeSizeSpan(0.75f),
+                            new ForegroundColorSpan(
+                                    context.getColor(R.color.default_text_color_blue_baseline))));
+        } else {
+            // Remove the "NEW" text and the trailing whitespace.
+            return (CharSequence) (SpanApplier
+                                           .removeSpanText(
+                                                   context.getString(
+                                                           R.string.password_settings_title_gpm),
+                                                   new SpanInfo("<new>", "</new>"))
+                                           .toString()
+                                           .trim());
+        }
+    }
+
     private void setOnOffSummary(Preference pref, boolean isOn) {
         pref.setSummary(isOn ? R.string.text_on : R.string.text_off);
     }
@@ -989,6 +1026,10 @@ public class MainSettings extends ChromeBaseSettingsFragment
                     return TemplateUrlServiceFactory.getForProfile(getProfile())
                             .isDefaultSearchManaged();
                 }
+                if (usesUnifiedPasswordManagerUI() && PREF_PASSWORDS.equals(preference.getKey())) {
+                    return UserPrefs.get(Profile.getLastUsedRegularProfile())
+                            .isManagedPreference(Pref.CREDENTIALS_ENABLE_SERVICE);
+                }
                 return false;
             }
 
@@ -997,6 +1038,9 @@ public class MainSettings extends ChromeBaseSettingsFragment
                 if (PREF_SEARCH_ENGINE.equals(preference.getKey())) {
                     return TemplateUrlServiceFactory.getForProfile(getProfile())
                             .isDefaultSearchManaged();
+                }
+                if (usesUnifiedPasswordManagerUI() && PREF_PASSWORDS.equals(preference.getKey())) {
+                    return false;
                 }
                 return isPreferenceControlledByPolicy(preference)
                         || isPreferenceControlledByCustodian(preference);

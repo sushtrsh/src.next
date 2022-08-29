@@ -12,6 +12,7 @@ import android.animation.ObjectAnimator;
 import android.animation.TimeInterpolator;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
@@ -2066,6 +2067,17 @@ public class ToolbarPhone extends ToolbarLayout
                 urlBar.getWidth());
     }
 
+    private ToolbarSnapshotState generateToolbarSnapshotState() {
+        return new ToolbarSnapshotState(getTint().getDefaultColor(),
+                mTabCountProvider.getTabCount(), mButtonData, mVisualState,
+                getToolbarDataProvider().getCurrentUrl(),
+                getToolbarDataProvider().getSecurityIconResource(false),
+                ImageViewCompat.getImageTintList(mHomeButton),
+                getMenuButtonCoordinator().isShowingUpdateBadge(),
+                getToolbarDataProvider().isPaintPreview(), getProgressBar().getProgress(),
+                mUnfocusedLocationBarLayoutWidth);
+    }
+
     @Override
     public void setLayoutUpdater(Runnable layoutUpdater) {
         mLayoutUpdater = layoutUpdater;
@@ -3299,6 +3311,12 @@ public class ToolbarPhone extends ToolbarLayout
             mLastUrlFocusOnNtp = false;
         }
 
+        if (newVisualState == VisualState.NEW_TAB_NORMAL && mHomeButton != null) {
+            mHomeButton.setAccessibilityTraversalBefore(R.id.toolbar_buttons);
+        } else {
+            mHomeButton.setAccessibilityTraversalBefore(View.NO_ID);
+        }
+
         // If we are navigating to or from a brand color, allow the transition animation
         // to run to completion as it will handle the triggering this path again and committing
         // the proper visual state when it finishes.  Brand color transitions are only valid
@@ -3854,5 +3872,12 @@ public class ToolbarPhone extends ToolbarLayout
             // Old IA: Show in toolbar except for NTP + SignInLevelUpButton which should hide it.
             return !(isNtp && isSignInLevelUp);
         }
+    }
+
+    @Override
+    @VisibleForTesting
+    public boolean isAnimationRunningForTesting() {
+        return mUrlFocusChangeInProgress || mBrandColorTransitionActive
+                || mOptionalButtonAnimationRunning;
     }
 }

@@ -537,6 +537,7 @@ chrome_java_resources = [
   "java/res/layout/history_main.xml",
   "java/res/layout/history_main_desktop.xml",
   "java/res/layout/history_privacy_disclaimer_header.xml",
+  "java/res/layout/history_toggle.xml",
   "java/res/layout/history_toolbar.xml",
   "java/res/layout/icon_after_title_view.xml",
   "java/res/layout/immersive_video_format_radio_group_layout.xml",
