@@ -1,0 +1,184 @@
+name: 'Kiwi 159: Build APK (CI)'
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Runner label (e.g. ubuntu-latest-4-cores)'
+        required: true
+        default: 'ubuntu-latest-4-cores'
+      chromium_version:
+        description: 'Chromium tag to build'
+        required: true
+        default: '159.0.8154.112'
+      overlay_branch:
+        description: 'Branch holding the Kiwi overlay tree'
+        required: true
+        default: 'kiwi-159-port'
+      target_cpu:
+        description: 'target_cpu (arm64, arm, x86, x64)'
+        required: true
+        default: 'arm64'
+      target:
+        description: 'ninja target'
+        required: true
+        default: 'chrome_public_apk'
+      official:
+        description: 'is_official_build (true/false)'
+        required: true
+        default: 'false'
+
+concurrency:
+  group: kiwi159-${{ inputs.target_cpu }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 355
+    steps:
+      - name: Checkout Kiwi overlay
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.overlay_branch }}
+          path: kiwi
+          fetch-depth: 1
+
+      - name: Show machine resources
+        run: |
+          nproc
+          free -m
+          df -h
+
+      - name: Install prerequisites
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq git curl python3 python3-pip ccache xz-utils lsb-release file
+
+      - name: Get depot_tools
+        run: |
+          git clone --depth 1 https://chromium.googlesource.com/chromium/tools/depot_tools.git /opt/depot_tools
+          echo "/opt/depot_tools" >> "$GITHUB_PATH"
+
+      - name: Fetch Chromium ${{ inputs.chromium_version }}
+        run: |
+          set -euo pipefail
+          export PATH="/opt/depot_tools:$PATH"
+          git config --global user.email "ci@localhost"
+          git config --global user.name "CI"
+          git config --global core.pager cat
+          mkdir -p chromium && cd chromium
+          fetch --nohooks --no-history android
+          cd src
+          git fetch --depth 1 origin "refs/tags/${{ inputs.chromium_version }}:refs/tags/${{ inputs.chromium_version }}"
+          git checkout -q "${{ inputs.chromium_version }}"
+          git log --oneline -1
+
+      - name: Install Chromium build dependencies
+        working-directory: chromium/src
+        run: |
+          export PATH="/opt/depot_tools:$PATH"
+          sudo env "PATH=$PATH" ./build/install-build-deps.sh --no-chromeos-fonts --no-arm --no-nacl --unsupported
+
+      - name: Sync dependencies and run hooks at pinned tag
+        working-directory: chromium
+        run: |
+          set -euo pipefail
+          export PATH="/opt/depot_tools:$PATH"
+          gclient sync --no-history --shallow --nohooks -D -j8
+          gclient runhooks
+
+      - name: Apply Kiwi overlay
+        run: |
+          python3 - <<'PY'
+          import os, shutil, subprocess
+          src = os.path.join(os.environ['GITHUB_WORKSPACE'], 'chromium', 'src')
+          kiwi = os.path.join(os.environ['GITHUB_WORKSPACE'], 'kiwi')
+          upstream = set(subprocess.check_output(
+              ['git', '-C', src, 'ls-tree', '-r', '--name-only', 'HEAD'], text=True).splitlines())
+          branch_files = subprocess.check_output(['git', '-C', kiwi, 'ls-files'], text=True).splitlines()
+          added = set(l.strip() for l in open(os.path.join(kiwi, '.github', 'kiwi-overlay-files.txt')) if l.strip())
+          copied = skipped = 0
+          for f in branch_files:
+              if f in upstream or f in added:
+                  dst = os.path.join(src, f)
+                  os.makedirs(os.path.dirname(dst), exist_ok=True)
+                  shutil.copy2(os.path.join(kiwi, f), dst)
+                  copied += 1
+              else:
+                  skipped += 1
+          print('overlay copied:', copied, 'skipped:', skipped)
+          PY
+
+      - name: Generate args.gn and keystore
+        run: |
+          python3 - <<'PY'
+          import os
+          ws = os.environ['GITHUB_WORKSPACE']
+          base = open(os.path.join(ws, 'kiwi', '.build', 'production_build_reference', 'args.gn')).read().splitlines()
+          official = "${{ inputs.official }}"
+          overrides = {
+              'target_cpu': '"${{ inputs.target_cpu }}"',
+              'symbol_level': '0',
+              'is_official_build': official,
+              'enable_widevine': 'false',
+              'treat_warnings_as_errors': 'false',
+              'dcheck_always_on': 'false',
+              'is_component_build': 'false',
+              'use_thin_lto': 'false' if official != 'true' else 'true',
+              'cc_wrapper': '""',
+              'android_default_version_name': '"GitCI"',
+              'android_default_version_code': '"1"',
+          }
+          out = []
+          seen = set()
+          for line in base:
+              key = line.split('=')[0].strip()
+              if key in overrides:
+                  if key in seen:
+                      continue
+                  out.append(f'{key} = {overrides[key]}')
+                  seen.add(key)
+              else:
+                  out.append(line)
+          for k, v in overrides.items():
+              if k not in seen:
+                  out.append(f'{k} = {v}')
+          os.makedirs(os.path.join(ws, 'chromium', 'src', 'out', 'Release'), exist_ok=True)
+          with open(os.path.join(ws, 'chromium', 'src', 'out', 'Release', 'args.gn'), 'w') as fh:
+              fh.write('\n'.join(out) + '\n')
+          print('\n'.join(out))
+          PY
+          cd chromium/src
+          keytool -genkeypair -v -keystore keystore.jks -alias dev -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass public_password -keypass public_password \
+            -dname "cn=Kiwi Browser (unverified), ou=Actions, o=Kiwi Browser, c=GitHub"
+
+      - name: gn gen
+        working-directory: chromium/src
+        run: |
+          export PATH="/opt/depot_tools:$PATH"
+          gn gen out/Release
+
+      - name: Build ${{ inputs.target }}
+        working-directory: chromium/src
+        run: |
+          export PATH="/opt/depot_tools:$PATH"
+          set -o pipefail
+          autoninja -C out/Release -j "$(nproc)" ${{ inputs.target }} 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
+
+      - name: Upload APKs
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: chromium/src/out/Release/apks/*.apk
+          if-no-files-found: ignore
