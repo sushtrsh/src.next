@@ -100,7 +100,9 @@ kiwi_java_resources = [
     "//chrome/android/java/res/xml/tabswitcher_preferences.xml",
     "//chrome/android/java/res/xml/nightmode_preferences.xml",
 
-# Settings icons]
+# Settings icons
+]
+
 
 chrome_java_resources = [
   "java/res/anim/accelerate_quart.xml",
