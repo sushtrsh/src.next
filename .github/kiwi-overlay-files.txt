@@ -111,6 +111,7 @@ chrome/android/java/res/drawable-xxxhdpi/ic_night_mode_on.png
 chrome/android/java/res/drawable-xxxhdpi/ic_recent_tabs.png
 chrome/android/java/res/drawable-xxxhdpi/ic_share.png
 chrome/android/java/res/drawable-xxxhdpi/ic_translate_r.png
+chrome/android/java/res/layout/history_toggle.xml
 chrome/android/java/res/layout/radio_button_group_nightmode_preference.xml
 chrome/android/java/res/layout/radio_button_group_tabswitcher_preference.xml
 chrome/android/java/res/layout/radio_button_group_translate_preference.xml
