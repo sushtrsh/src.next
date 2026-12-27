@@ -70,10 +70,20 @@ jobs:
           git config --global user.name "CI"
           git config --global core.pager cat
           mkdir -p chromium && cd chromium
-          fetch --nohooks --no-history android
+          cat > .gclient <<'EOF'
+          solutions = [
+            {
+              "name": "src",
+              "url": "https://chromium.googlesource.com/chromium/src.git",
+              "managed": False,
+              "custom_deps": {},
+              "custom_vars": {},
+            },
+          ]
+          target_os = ["android"]
+          EOF
+          git clone --depth 1 --branch "${{ inputs.chromium_version }}" https://chromium.googlesource.com/chromium/src.git src
           cd src
-          git fetch --depth 1 origin "refs/tags/${{ inputs.chromium_version }}:refs/tags/${{ inputs.chromium_version }}"
-          git checkout -q "${{ inputs.chromium_version }}"
           git log --oneline -1
 
       - name: Install Chromium build dependencies
