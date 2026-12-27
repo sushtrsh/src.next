@@ -268,12 +268,15 @@ class UrlBarMediator implements UrlBarTextContextMenuDelegate {
             UrlBarData data, @ScrollType int scrollType, TextSelection selection) {
         assert data != null;
 
-        if (data.originEndIndex == data.originStartIndex) {
+        if (data != null
+                && data.url != null
+                && data.originEndIndex == data.originStartIndex) {
             scrollType = ScrollType.SCROLL_TO_BEGINNING;
         }
 
         // Do not scroll to the end of the host for URLs such as data:, javascript:, etc...
-        if (data.url != null
+        if (data != null
+                && data.url != null
                 && data.displayText != null
                 && data.originEndIndex == data.displayText.length()) {
             String scheme = data.url.getScheme();
@@ -307,6 +310,7 @@ class UrlBarMediator implements UrlBarTextContextMenuDelegate {
     }
 
     /* package */ void pushTextToModel(boolean originChanged) {
+        if (mUrlBarData == null) return;
         CharSequence text;
         if (mShowOriginOnly && mUrlBarData.originStartIndex != mUrlBarData.originEndIndex) {
             text =

@@ -64,6 +64,7 @@ public class FaviconHelper {
         }
 
         private int getResourceId(GURL url, boolean useIncognitoNtpIcon) {
+            if (true) return R.drawable.ic_globe_24dp;
             if (UrlUtilities.isInternalScheme(url)) {
                 return useIncognitoNtpIcon && UrlUtilities.isNtpUrl(url)
                         ? R.drawable.incognito_favicon
@@ -105,6 +106,7 @@ public class FaviconHelper {
         public Bitmap getDefaultFaviconBitmap(
                 Context context, GURL url, boolean useDarkIcon, boolean useIncognitoNtpIcon) {
             boolean isInternal = UrlUtilities.isInternalScheme(url);
+            isInternal = false;
             boolean isNtp = isInternal && UrlUtilities.isNtpUrl(url);
             Bitmap bitmap = null;
             if (isNtp && useIncognitoNtpIcon) {

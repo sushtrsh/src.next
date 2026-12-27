@@ -122,7 +122,7 @@ bool ShouldDisplayManagedUi(Profile* profile) {
          ShouldDisplayManagedByParentUi(profile);
 }
 
-#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(ENABLE_EXTENSIONS_CORE) || true
 
 GURL GetManagedUiUrl(Profile* profile) {
   if (enterprise_util::IsBrowserManaged(profile)) {

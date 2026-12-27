@@ -21,6 +21,7 @@ import androidx.annotation.ColorInt;
 
 import org.chromium.base.Callback;
 import org.chromium.base.CallbackController;
+import org.chromium.base.ContextUtils;
 import org.chromium.base.Token;
 import org.chromium.base.metrics.RecordHistogram;
 import org.chromium.base.metrics.RecordUserAction;
@@ -453,7 +454,7 @@ public class TabGroupUiMediator implements BackPressHandler {
                     mTabCreatorManager
                             .getTabCreator(currentTab.isIncognito())
                             .createNewTab(
-                                    new LoadUrlParams(urlConstantResolver.getNtpUrl()),
+                                    new LoadUrlParams("chrome-search://local-ntp/local-ntp.html"),
                                     TabLaunchType.FROM_TAB_GROUP_UI,
                                     parentTabToAttach);
                     RecordUserAction.record(
@@ -511,7 +512,9 @@ public class TabGroupUiMediator implements BackPressHandler {
         }
 
         Tab tab = mTabModelSelector.getCurrentTab();
-        if (tab == null || !getCurrentModel().isTabInTabGroup(tab)) {
+        if (ContextUtils.getAppSharedPreferences().getBoolean("enable_bottom_toolbar", false)
+                || tab == null
+                || !getCurrentModel().isTabInTabGroup(tab)) {
             hideTabStrip();
         } else {
             showTabStrip(tab);

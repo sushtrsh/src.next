@@ -47,6 +47,9 @@ public class ThemeUtils {
      * @return The background color of {@link Tab}.
      */
     public static @ColorInt int getBackgroundColor(Tab tab) {
+        if (tab != null && tab.isIncognito() && tab.getUrl().getSpec().contains("/local-ntp/")) {
+            return Color.BLACK;
+        }
         // tab.getBackgroundColor() returns Color.TRANSPARENT when unset by the webpage.
         @ColorInt int backgroundColor = tab.getBackgroundColor();
         if (backgroundColor != Color.TRANSPARENT) return backgroundColor;

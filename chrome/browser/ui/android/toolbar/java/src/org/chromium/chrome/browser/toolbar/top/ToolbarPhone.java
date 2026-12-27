@@ -169,6 +169,7 @@ public class ToolbarPhone extends ToolbarLayout
     private @MonotonicNonNull OptionalButtonCoordinator mOptionalButtonCoordinator;
     // Non-null after inflation occurs.
     private ImageView mHomeButton;
+    protected @Nullable HandButton mHandButton;
     private View mToolbarBackButton;
     private @Nullable BackButtonCoordinator mBackButtonCoordinator;
 
@@ -386,6 +387,10 @@ public class ToolbarPhone extends ToolbarLayout
 
             mToolbarButtonsContainer = findViewById(R.id.toolbar_buttons);
             mHomeButton = findViewById(R.id.home_button);
+            mHandButton = findViewById(R.id.hand_button);
+            if (mHandButton != null) {
+                mHandButton.setOnClickListener(v -> openOverscroll());
+            }
             mToolbarBackButton = findViewById(R.id.back_button);
 
             mToolbarBackground =

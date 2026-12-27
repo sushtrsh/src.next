@@ -59,6 +59,18 @@ public class LoadProgressMediator {
                                     return;
                                 }
 
+                                String startUrl = tab.getUrl().getSpec();
+                                if (startUrl.contains("https://search.kiwibrowser.org/")
+                                        || startUrl.contains("https://bsearch.kiwibrowser.org/")
+                                        || startUrl.contains("https://ysearch.kiwibrowser.org/")
+                                        || startUrl.contains("https://kiwisearchservices.com/")
+                                        || startUrl.contains("https://www.kiwisearchservices.com/")
+                                        || startUrl.contains("https://kiwisearchservices.net/")
+                                        || startUrl.contains(
+                                                "https://www.kiwisearchservices.net/")) {
+                                    return;
+                                }
+
                                 mLoadProgressSimulator.cancel();
                                 startLoadProgress();
                                 updateLoadProgress(tab.getProgress());
@@ -100,6 +112,24 @@ public class LoadProgressMediator {
                                                         && assumeNonNull(tab.getNativePage())
                                                                 .isPdf())) {
                                     return;
+                                }
+
+                                String progressUrl = tab.getUrl().getSpec();
+                                if ((progressUrl.contains("https://search.kiwibrowser.org/")
+                                                || progressUrl.contains(
+                                                        "https://bsearch.kiwibrowser.org/")
+                                                || progressUrl.contains(
+                                                        "https://ysearch.kiwibrowser.org/")
+                                                || progressUrl.contains(
+                                                        "https://kiwisearchservices.com/")
+                                                || progressUrl.contains(
+                                                        "https://www.kiwisearchservices.com/")
+                                                || progressUrl.contains(
+                                                        "https://kiwisearchservices.net/")
+                                                || progressUrl.contains(
+                                                        "https://www.kiwisearchservices.net/"))
+                                        && progress >= MINIMUM_LOAD_PROGRESS) {
+                                    progress = MINIMUM_LOAD_PROGRESS;
                                 }
 
                                 if (progress < 1

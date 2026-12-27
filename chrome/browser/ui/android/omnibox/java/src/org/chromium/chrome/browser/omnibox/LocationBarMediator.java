@@ -828,6 +828,7 @@ public class LocationBarMediator
 
     /* package */ void setUrlFocusChangeFraction(
             float ntpSearchBoxScrollFraction, float urlFocusChangeFraction) {
+        urlFocusChangeFraction = 1.0f;
         float fraction = Math.max(ntpSearchBoxScrollFraction, urlFocusChangeFraction);
         mUrlFocusChangeFraction = fraction;
         if (mIsTablet) {
@@ -3402,6 +3403,14 @@ public class LocationBarMediator
     @Override
     public void loadUrlFromVoice(String query) {
         if (mAutocompleteCoordinator == null) return;
+        if (query != null) {
+            if (query.startsWith("kiwi://")) {
+                query = query.replaceFirst("kiwi://", "chrome://");
+            }
+            if (query.startsWith("kiwi-extension://")) {
+                query = query.replaceFirst("kiwi-extension://", "chrome-extension://");
+            }
+        }
         mAutocompleteCoordinator.loadUrlFromVoice(query);
     }
 

@@ -47,7 +47,7 @@
 #include "ui/color/color_id.h"
 #include "url/origin.h"
 
-#if !BUILDFLAG(IS_ANDROID)
+#if !BUILDFLAG(IS_ANDROID) || true
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "ui/gfx/text_elider.h"
 #include "ui/views/vector_icons.h"
@@ -637,7 +637,7 @@ std::u16string DownloadUIModel::GetDownloadDomainForDisplay() const {
   return std::u16string();
 }
 
-#if !BUILDFLAG(IS_ANDROID)
+#if !BUILDFLAG(IS_ANDROID) || true
 bool DownloadUIModel::IsCommandEnabled(
     const DownloadCommands* download_commands,
     DownloadCommands::Command command) const {

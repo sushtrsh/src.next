@@ -232,7 +232,7 @@ template("chrome_extra_paks") {
       sources += [ "$root_gen_dir/chrome/tab_strip_api_resources.pak" ]
     }
 
-    if (!is_android) {
+    if (!is_android || true) {
       # New paks should be added here by default.
       sources += [
         "$root_gen_dir/chrome/about_sys_resources.pak",
@@ -507,7 +507,7 @@ template("chrome_extra_paks") {
         deps += [ "//ash/ambient/resources:lottie_resources" ]
       }
     }
-    if (!is_android && !is_chromeos) {
+    if (!is_android && !is_chromeos || true) {
       sources += [
         "$root_gen_dir/chrome/default_browser_modal_resources.pak",
         "$root_gen_dir/chrome/intro_resources.pak",
@@ -525,7 +525,7 @@ template("chrome_extra_paks") {
       deps += [ "//chrome/browser/resources/management:resources" ]
     }
 
-    if (is_win || is_mac || is_linux || is_chromeos || is_desktop_android) {
+    if (is_win || is_mac || is_linux || is_chromeos || is_desktop_android || is_android) {
       sources += [
         "$root_gen_dir/chrome/ai_overlay_dialog_untrusted_resources.pak",
         "$root_gen_dir/chrome/discards_resources.pak",
@@ -601,7 +601,7 @@ template("chrome_extra_paks") {
       deps += [ "//chrome/browser/resources/watermark:resources" ]
     }
 
-    if (is_win || is_mac || is_linux) {
+    if (is_win || is_mac || is_linux || true) {
       sources += [
         "$root_gen_dir/chrome/app_home_resources.pak",
         "$root_gen_dir/chrome/app_settings_resources.pak",

@@ -21,6 +21,16 @@ struct DarkModeSettings {
   //
   // Warning: This behavior is the opposite of foreground_brightness_threshold!
   int background_brightness_threshold = 0;
+
+  bool grayscale = false;
+  float image_grayscale_percent = 0.0;  // Valid range from 0.0 to 1.0
+  float contrast = 0.0;                 // Valid range from -1.0 to 1.0
+
+  // True if text contrast should be increased by painting an outline.
+  bool increase_text_contrast = false;
+
+  // True if the user interface is dark / black.
+  bool is_dark_ui = false;
 };
 
 }  // namespace blink

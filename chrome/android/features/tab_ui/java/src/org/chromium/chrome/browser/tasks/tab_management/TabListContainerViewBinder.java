@@ -32,6 +32,7 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.content.res.Resources;
 import android.graphics.Rect;
 import android.os.Build;
 import android.view.View;
@@ -48,6 +49,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.RecyclerView.OnScrollListener;
 
 import org.chromium.base.Callback;
+import org.chromium.base.ContextUtils;
 import org.chromium.base.supplier.MonotonicObservableSupplier;
 import org.chromium.base.supplier.NonNullObservableSupplier;
 import org.chromium.base.supplier.ObservableSuppliers;
@@ -115,7 +117,22 @@ class TabListContainerViewBinder {
             recyclerView.setBlockTouchInput(model.get(BLOCK_TOUCH_INPUT));
         } else if (INITIAL_SCROLL_INDEX == propertyKey) {
             int index = model.get(INITIAL_SCROLL_INDEX);
-            int offset = computeOffset(recyclerView, model);
+            int offset;
+            if (ContextUtils.getAppSharedPreferences()
+                    .getString("active_tabswitcher", "default")
+                    .equals("classic")) {
+                offset =
+                        index == 0
+                                ? 0
+                                : (int)
+                                        Math.ceil(
+                                                75
+                                                        * Resources.getSystem()
+                                                                .getDisplayMetrics()
+                                                                .density);
+            } else {
+                offset = computeOffset(recyclerView, model);
+            }
             // RecyclerView#scrollToPosition(int) behaves incorrectly first time after cold start.
             assumeNonNull((LinearLayoutManager) recyclerView.getLayoutManager())
                     .scrollToPositionWithOffset(index, offset);

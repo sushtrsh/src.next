@@ -111,6 +111,7 @@ public class RadioButtonGroupThemePreference extends ContainedRadioButtonGroupPr
     /** Remove and insert the checkbox to the view, based on the current theme preference. */
     private void positionCheckbox() {
         assertBound();
+        if (false)
         if (ChromeFeatureList.isEnabled(
                 ChromeFeatureList.DARKEN_WEBSITES_CHECKBOX_IN_THEMES_SETTING)) {
             if (mSetting == ThemeType.SYSTEM_DEFAULT || mSetting == ThemeType.DARK) {

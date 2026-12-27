@@ -20,6 +20,7 @@ import androidx.annotation.VisibleForTesting;
 
 import org.chromium.base.Callback;
 import org.chromium.base.CallbackController;
+import org.chromium.base.ContextUtils;
 import org.chromium.base.ObserverList;
 import org.chromium.base.TriState;
 import org.chromium.base.TriStateUtils;
@@ -40,6 +41,7 @@ import org.chromium.chrome.browser.layouts.LayoutManager;
 import org.chromium.chrome.browser.layouts.LayoutStateProvider;
 import org.chromium.chrome.browser.layouts.LayoutStateProvider.LayoutStateObserver;
 import org.chromium.chrome.browser.layouts.LayoutType;
+import org.chromium.chrome.browser.night_mode.GlobalNightModeStateProviderHolder;
 import org.chromium.chrome.browser.omnibox.suggestions.OmniboxSuggestionsVisualState;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.tab.TabObserver;
@@ -373,7 +375,8 @@ class TabbedNavigationBarColorController
     private void updateNavigationBarColor(boolean forceShowDivider, boolean disableAnimation) {
         assumeNonNull(mTabModelSelector);
         boolean previousForceDarkNavigationBarColor = mForceDarkNavigationBarColor;
-        mForceDarkNavigationBarColor = mTabModelSelector.isIncognitoSelected() || mIsInFullscreen;
+        mForceDarkNavigationBarColor =
+                mTabModelSelector.isIncognitoSelected() || mIsInFullscreen || isKiwiDarkMode();
 
         final @ColorInt int newNavigationBarColor =
                 applyCurrentScrimToColor(getNavigationBarColor(mForceDarkNavigationBarColor));
@@ -480,7 +483,17 @@ class TabbedNavigationBarColorController
         updateNavigationBarColor();
     }
 
+    private static boolean isKiwiDarkMode() {
+        return ContextUtils.getAppSharedPreferences().getBoolean("darken_websites_enabled", false)
+                || ContextUtils.getAppSharedPreferences().getInt("ui_theme_setting", 0) == 2
+                || (ContextUtils.getAppSharedPreferences().getInt("ui_theme_setting", 0) == 0
+                        && GlobalNightModeStateProviderHolder.getInstance().isInNightMode());
+    }
+
     private @ColorInt int getNavigationBarColor(boolean forceDarkNavigationBar) {
+        if (isKiwiDarkMode()) {
+            return Color.BLACK;
+        }
         if (mOverviewMode && mOverviewColorSupplier.get() != null) {
             return mOverviewColorSupplier.get();
         } else if (useBottomAttachedUiColor()) {
@@ -497,6 +510,9 @@ class TabbedNavigationBarColorController
     @VisibleForTesting
     @ColorInt
     int getNavigationBarDividerColor(boolean forceDarkNavigationBar, boolean forceShowDivider) {
+        if (isKiwiDarkMode()) {
+            return Color.BLACK;
+        }
         if (mOverviewMode && mOverviewColorSupplier.get() != null) {
             return mOverviewColorSupplier.get();
         } else if (!forceShowDivider && useBottomAttachedUiColor()) {

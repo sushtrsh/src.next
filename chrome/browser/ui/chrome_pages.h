@@ -19,7 +19,7 @@
 #include "components/signin/public/base/signin_buildflags.h"
 #include "url/gurl.h"
 
-#if !BUILDFLAG(IS_ANDROID)
+#if !BUILDFLAG(IS_ANDROID) || true
 #include "chrome/browser/signin/signin_promo.h"
 #endif
 
@@ -35,7 +35,7 @@ namespace signin {
 enum class ConsentLevel;
 }  // namespace signin
 
-#if !BUILDFLAG(IS_ANDROID)
+#if !BUILDFLAG(IS_ANDROID) || true
 namespace web_app {
 enum class AppSettingsPageEntryPoint;
 }  // namespace web_app
@@ -160,7 +160,7 @@ void ShowSharedTabGroupActivity(Profile* profile);
 void ShowEnterpriseManagementPageInTabbedBrowser(
     BrowserWindowInterface* browser);
 
-#if !BUILDFLAG(IS_ANDROID)
+#if !BUILDFLAG(IS_ANDROID) || true
 // Show chrome://app-settings/<app-id> page on desktop, or OS Settings on
 // ChromeOS.
 void ShowWebAppSettings(BrowserWindowInterface* browser,

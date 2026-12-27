@@ -156,7 +156,7 @@ public class UrlConstants {
      * to ensure URL overrides from extensions are respected.
      */
     @Deprecated public static final String NTP_URL = "chrome-native://newtab/";
-    @Deprecated public static final String NTP_NON_NATIVE_URL = "chrome://newtab/";
+    @Deprecated public static final String NTP_NON_NATIVE_URL = "chrome-search://local-ntp/local-ntp.html";
     @Deprecated public static final String BOOKMARKS_URL = "chrome://bookmarks/";
     @Deprecated public static final String BOOKMARKS_NATIVE_URL = "chrome-native://bookmarks/";
 

@@ -1426,6 +1426,8 @@ void EventRouter::DispatchEventWithLazyListener(const ExtensionId& extension_id,
 void EventRouter::DispatchEventImpl(const std::string& restrict_to_extension_id,
                                     const GURL& restrict_to_url,
                                     std::unique_ptr<Event> event) {
+  LOG(INFO) << "[Kiwi] EventRouter::DispatchEventImpl: "
+            << restrict_to_extension_id;
   event->dispatch_start_time = base::TimeTicks::Now();
   DCHECK(event);
   // We don't expect to get events from a completely different browser context.

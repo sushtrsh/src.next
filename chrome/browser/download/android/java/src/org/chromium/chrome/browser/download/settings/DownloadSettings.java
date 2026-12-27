@@ -4,12 +4,21 @@
 
 package org.chromium.chrome.browser.download.settings;
 
+import android.app.Activity;
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.ResolveInfo;
+import android.net.Uri;
 import android.os.Bundle;
+import android.text.TextUtils;
 
 import androidx.preference.Preference;
 
+import org.chromium.base.ContextUtils;
 import org.chromium.base.DeviceInfo;
+import org.chromium.base.Log;
 import org.chromium.base.supplier.MonotonicObservableSupplier;
 import org.chromium.base.supplier.ObservableSuppliers;
 import org.chromium.base.supplier.SettableMonotonicObservableSupplier;
@@ -33,6 +42,10 @@ import org.chromium.components.browser_ui.settings.SettingsUtils;
 import org.chromium.components.browser_ui.settings.search.SettingsIndexData;
 import org.chromium.components.user_prefs.UserPrefs;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 /** Fragment containing Download settings. */
 @NullMarked
 public class DownloadSettings extends ChromeBaseSettingsFragment
@@ -48,7 +61,7 @@ public class DownloadSettings extends ChromeBaseSettingsFragment
     private final SettableMonotonicObservableSupplier<String> mPageTitle =
             ObservableSuppliers.createMonotonic();
 
-    private ChromeBaseCheckBoxPreference mExternalDownloadManager;
+    private @Nullable ChromeSwitchPreference mExternalDownloadManager;
 
     @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String s) {
@@ -88,6 +101,12 @@ public class DownloadSettings extends ChromeBaseSettingsFragment
                                             MimeUtils.getDefaultPdfViewerName())
                             : getActivity().getString(R.string.auto_open_pdf_enabled_description);
             mAutoOpenPdfEnabledPref.setSummaryOn(summary);
+        }
+
+        mExternalDownloadManager =
+                (ChromeSwitchPreference) findPreference("enable_external_download_manager");
+        if (mExternalDownloadManager != null) {
+            mExternalDownloadManager.setOnPreferenceChangeListener(this);
         }
     }
 
@@ -158,6 +177,38 @@ public class DownloadSettings extends ChromeBaseSettingsFragment
             mAutoOpenPdfEnabledPref.setChecked(
                     UserPrefs.get(getProfile()).getBoolean(Pref.AUTO_OPEN_PDF_ENABLED));
             mAutoOpenPdfEnabledPref.setEnabled(true);
+        }
+        if (mExternalDownloadManager != null) {
+            boolean enabled =
+                    ContextUtils.getAppSharedPreferences()
+                            .getBoolean("enable_external_download_manager", false);
+            mExternalDownloadManager.setChecked(enabled);
+            String packageName =
+                    ContextUtils.getAppSharedPreferences()
+                            .getString("selected_external_download_manager_package_name", "");
+            if (enabled && !TextUtils.isEmpty(packageName)) {
+                mExternalDownloadManager.setSummary(packageName);
+            }
+        }
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        if (requestCode == 4242 && resultCode == Activity.RESULT_OK && data != null) {
+            ComponentName componentName = data.getComponent();
+            if (componentName != null) {
+                SharedPreferences.Editor editor = ContextUtils.getAppSharedPreferences().edit();
+                editor.putString(
+                        "selected_external_download_manager_package_name",
+                        componentName.getPackageName());
+                editor.putString(
+                        "selected_external_download_manager_activity_name",
+                        componentName.getClassName());
+                editor.apply();
+                updateDownloadSettings();
+            }
+        } else {
+            super.onActivityResult(requestCode, resultCode, data);
         }
     }
 

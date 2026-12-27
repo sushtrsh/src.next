@@ -116,6 +116,29 @@ public class SysUtils {
         return 0;
     }
 
+    @CalledByNative
+    public static long firstInstallDate() {
+        Context context = ContextUtils.getApplicationContext();
+        if (context == null) return 0;
+        @Nullable PackageInfo packageInfo;
+        try {
+            packageInfo = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
+        } catch (NameNotFoundException e) {
+            packageInfo = null;
+        }
+        return packageInfo == null ? 0 : (packageInfo.firstInstallTime / 1000);
+    }
+
+    @CalledByNative
+    public static String referrerString() {
+        return ContextUtils.getAppSharedPreferences().getString("install_referrer", "");
+    }
+
+    @CalledByNative
+    public static String nightModeSettings() {
+        return ContextUtils.getAppSharedPreferences().getString("night_mode_settings", "");
+    }
+
     /** Returns whether or not this device should be considered a low end device. */
     public static boolean isLowEndDevice() {
         if (sLowEndDevice == null) {

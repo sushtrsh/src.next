@@ -52,6 +52,7 @@ InMemoryURLIndexFactory::BuildServiceInstanceForBrowserContext(
   Profile* profile = Profile::FromBrowserContext(context);
   SchemeSet chrome_schemes_to_whitelist;
   chrome_schemes_to_whitelist.insert(content::kChromeUIScheme);
+  chrome_schemes_to_whitelist.insert("kiwi");
   std::unique_ptr<InMemoryURLIndex> in_memory_url_index =
       std::make_unique<InMemoryURLIndex>(
           BookmarkModelFactory::GetForBrowserContext(profile),

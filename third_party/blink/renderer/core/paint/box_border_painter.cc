@@ -1221,7 +1221,8 @@ void BoxBorderPainter::DrawDoubleBorder() const {
   // When painting outlines, we ignore outer/inner radii.
   const auto force_rectangular = !outer_.IsRounded() && !inner_.IsRounded();
 
-  AutoDarkMode auto_dark_mode(PaintAutoDarkMode(style_, element_role_));
+  AutoDarkMode auto_dark_mode(
+      PaintAutoDarkMode(style_, DarkModeFilter::ElementRole::kBackground));
 
   // outer stripe
   const gfx::Outsets outer_third_outsets =
@@ -1262,15 +1263,18 @@ bool BoxBorderPainter::PaintBorderFastPath() const {
     if (FirstEdge().BorderStyle() == EBorderStyle::kSolid) {
       if (is_uniform_width_ && !outer_.IsRounded()) {
         // 4-side, solid, uniform-width, rectangular border => one drawRect()
-        DrawSolidBorderRect(context_, gfx::ToRoundedRect(outer_.Rect()),
-                            FirstEdge().Width(), FirstEdge().GetColor(),
-                            PaintAutoDarkMode(style_, element_role_));
+        DrawSolidBorderRect(
+            context_, gfx::ToRoundedRect(outer_.Rect()), FirstEdge().Width(),
+            FirstEdge().GetColor(),
+            PaintAutoDarkMode(style_,
+                              DarkModeFilter::ElementRole::kBackground));
       } else {
         // 4-side, solid border => one drawDRRect()
-        DrawBleedAdjustedDRRect(context_, bleed_avoidance_,
-                                outer_.AsRoundedRect(), inner_.AsRoundedRect(),
-                                FirstEdge().GetColor(),
-                                PaintAutoDarkMode(style_, element_role_));
+        DrawBleedAdjustedDRRect(
+            context_, bleed_avoidance_, outer_.AsRoundedRect(),
+            inner_.AsRoundedRect(), FirstEdge().GetColor(),
+            PaintAutoDarkMode(style_,
+                              DarkModeFilter::ElementRole::kBackground));
       }
     } else {
       // 4-side, double border => 2x drawDRRect()
@@ -1300,8 +1304,9 @@ bool BoxBorderPainter::PaintBorderFastPath() const {
     }
 
     context_.SetFillColor(FirstEdge().GetColor());
-    context_.FillPath(builder.Finalize(),
-                      PaintAutoDarkMode(style_, element_role_));
+    context_.FillPath(
+        builder.Finalize(),
+        PaintAutoDarkMode(style_, DarkModeFilter::ElementRole::kBackground));
     return true;
   }
 
@@ -1748,12 +1753,12 @@ void BoxBorderPainter::PaintOneBorderSide(
       miter1 = miter2 = kNoMiter;
     }
 
-    DrawLineForBoxSide(context_, side_rect.x(), side_rect.y(),
-                       side_rect.right(), side_rect.bottom(), side, color,
-                       edge_to_render.BorderStyle(),
-                       miter1 != kNoMiter ? adjacent_edge1.Width() : 0,
-                       miter2 != kNoMiter ? adjacent_edge2.Width() : 0,
-                       PaintAutoDarkMode(style_, element_role_));
+    DrawLineForBoxSide(
+        context_, side_rect.x(), side_rect.y(), side_rect.right(),
+        side_rect.bottom(), side, color, edge_to_render.BorderStyle(),
+        miter1 != kNoMiter ? adjacent_edge1.Width() : 0,
+        miter2 != kNoMiter ? adjacent_edge2.Width() : 0,
+        PaintAutoDarkMode(style_, DarkModeFilter::ElementRole::kBackground));
   }
 }
 
@@ -1795,8 +1800,9 @@ void BoxBorderPainter::DrawCurvedBoxSide(int border_thickness,
   }
 
   context_.SetFillColor(color);
-  context_.FillRect(gfx::ToRoundedRect(outer_.Rect()),
-                    PaintAutoDarkMode(style_, element_role_));
+  context_.FillRect(
+      gfx::ToRoundedRect(outer_.Rect()),
+      PaintAutoDarkMode(style_, DarkModeFilter::ElementRole::kBackground));
 }
 
 void BoxBorderPainter::DrawCurvedDashedDottedBoxSide(
@@ -1831,12 +1837,14 @@ void BoxBorderPainter::DrawCurvedDashedDottedBoxSide(
        centerline_path.IsClosed()});
   context_.SetStroke(stroke_data);
   context_.SetStrokeColor(color);
-  context_.StrokePath(centerline_path,
-                      PaintAutoDarkMode(style_, element_role_));
+  context_.StrokePath(
+      centerline_path,
+      PaintAutoDarkMode(style_, DarkModeFilter::ElementRole::kBackground));
 }
 
 void BoxBorderPainter::DrawCurvedDoubleBoxSide(Color color) const {
-  const AutoDarkMode auto_dark_mode = PaintAutoDarkMode(style_, element_role_);
+  const AutoDarkMode auto_dark_mode =
+      PaintAutoDarkMode(style_, DarkModeFilter::ElementRole::kBackground);
   const gfx::Rect rect = gfx::ToRoundedRect(outer_.Rect());
 
   // Draw inner border line
@@ -1885,7 +1893,8 @@ void BoxBorderPainter::DrawCurvedRidgeGrooveBoxSide(
   }
 
   const bool darken_s1 = DarkenBoxSide(side, s1);
-  const AutoDarkMode auto_dark_mode = PaintAutoDarkMode(style_, element_role_);
+  const AutoDarkMode auto_dark_mode =
+      PaintAutoDarkMode(style_, DarkModeFilter::ElementRole::kBackground);
   const gfx::Rect rect = gfx::ToRoundedRect(outer_.Rect());
 
   // Paint full border

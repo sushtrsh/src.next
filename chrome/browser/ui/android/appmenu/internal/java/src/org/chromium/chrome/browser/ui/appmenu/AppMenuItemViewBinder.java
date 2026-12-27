@@ -8,6 +8,8 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
+import android.graphics.Color;
+import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 import android.view.View;
@@ -400,6 +402,12 @@ class AppMenuItemViewBinder {
             tintList = imageView.getContext().getColorStateList(colorResId);
         }
 
+        CharSequence titleCondensed = model.get(AppMenuItemProperties.TITLE_CONDENSED);
+        if (titleCondensed != null && titleCondensed.toString().contains("Extension (inactive): ")) {
+            colorResId = R.color.default_text_color_disabled_list;
+            tintList = imageView.getContext().getColorStateList(colorResId);
+        }
+
         if (model.get(AppMenuItemProperties.ICON_SHOW_BADGE)) {
             // Draw the icon with a red badge on top.
             icon =
@@ -417,6 +425,12 @@ class AppMenuItemViewBinder {
         }
 
         imageView.setImageDrawable(icon);
+        if (titleCondensed != null && titleCondensed.toString().contains("Extension: ")) {
+            imageView.setColorFilter(Color.BLACK, PorterDuff.Mode.DST);
+            imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        } else {
+            imageView.setColorFilter(null);
+        }
         imageView.setVisibility(hasIcon ? View.VISIBLE : View.GONE);
 
         // tint the icon

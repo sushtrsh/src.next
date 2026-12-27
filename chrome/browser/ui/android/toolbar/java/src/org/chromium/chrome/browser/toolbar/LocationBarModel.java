@@ -511,6 +511,10 @@ public class LocationBarModel implements ToolbarDataProvider, LocationBarDataPro
                 return buildUrlBarData(originalUrl, isOfflinePage);
             }
 
+            if (mTab.getUrl().getSpec().startsWith("devtools://")) {
+                return buildUrlBarData(gurl, false, mTab.getUrl().getSpec(), "");
+            }
+
             if (isOfflinePage) {
                 GURL originalUrl = mTab.getOriginalUrl();
                 formattedUrl = UrlUtilities.stripScheme(mUrlFormatter.format(originalUrl));
@@ -744,7 +748,7 @@ public class LocationBarModel implements ToolbarDataProvider, LocationBarDataPro
 
     @Override
     public @PageClassification int getPageClassification(boolean prefetch) {
-        if (mNativeLocationBarModelAndroid == null) return PageClassification.INVALID_SPEC;
+        if (mNativeLocationBarModelAndroid == null) return PageClassification.NTP;
 
         return LocationBarModelJni.get()
                 .getPageClassification(mNativeLocationBarModelAndroid, prefetch);
@@ -771,6 +775,14 @@ public class LocationBarModel implements ToolbarDataProvider, LocationBarDataPro
     @ConnectionSecurityLevel
     int getSecurityLevel(@Nullable Tab tab, boolean isOfflinePage) {
         if (tab == null || isOfflinePage) {
+            return ConnectionSecurityLevel.NONE;
+        }
+        String tabUrl = tab.getUrl().getSpec();
+        if (!TextUtils.isEmpty(tabUrl)
+                && (tabUrl.startsWith("chrome-extension")
+                        || tabUrl.startsWith("chrome")
+                        || tabUrl.startsWith("devtools")
+                        || tabUrl.startsWith("kiwi"))) {
             return ConnectionSecurityLevel.NONE;
         }
 
@@ -830,9 +842,7 @@ public class LocationBarModel implements ToolbarDataProvider, LocationBarDataPro
 
         // Return early if native initialization hasn't been done yet. Keep hidden until native is
         // ready if the toolbar refactor is enabled.
-        if ((securityLevel == ConnectionSecurityLevel.NONE
-                        || securityLevel == ConnectionSecurityLevel.WARNING)
-                && mNativeLocationBarModelAndroid == null) {
+        if (mNativeLocationBarModelAndroid == null) {
             return ToolbarVariationUtils.isToolbarUiRefactorEnabled(mContext)
                     ? Resources.ID_NULL
                     : R.drawable.omnibox_info;
@@ -852,6 +862,14 @@ public class LocationBarModel implements ToolbarDataProvider, LocationBarDataPro
 
         boolean skipIconForNeutralState =
                 mNtpDelegate.isCurrentlyVisible() && UrlUtilities.isNtpUrl(getCurrentGurl());
+        String currentUrl = getCurrentUrl();
+        if (currentUrl != null
+                && (currentUrl.startsWith("chrome://")
+                        || currentUrl.startsWith("kiwi://")
+                        || currentUrl.startsWith("chrome-search://")
+                        || currentUrl.startsWith("kiwi-search://"))) {
+            skipIconForNeutralState = true;
+        }
         boolean isShowingHttpsFirstWarning =
                 ChromeFeatureList.isEnabled(ChromeFeatureList.HTTPS_FIRST_DIALOG_UI)
                         && SecurityStateModel.isHttpsOnlyModeUpgradedForWebContents(

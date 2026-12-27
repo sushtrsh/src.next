@@ -74,9 +74,16 @@ found in the LICENSE file.
             android:layout_height="match_parent"
             android:visibility="gone"/>
 
+        <org.chromium.chrome.browser.toolbar.top.HandButton
+            android:id="@+id/hand_button"
+            style="@style/ToolbarHoverableButton"
+            android:layout_gravity="top"
+            android:src="@drawable/btn_toolbar_hand"/>
+
         <org.chromium.chrome.browser.toolbar.top.ToggleTabStackButton
             android:id="@+id/tab_switcher_button"
             style="@style/ToolbarHoverableButton"
+            android:paddingStart="0dp"
             android:layout_gravity="top"
             android:clickable="false"
             app:menuMaxWidth="@dimen/tab_switcher_menu_width"

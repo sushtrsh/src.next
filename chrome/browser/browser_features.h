@@ -53,7 +53,7 @@ BASE_DECLARE_FEATURE(kFlexOrgManagementDisclosure);
 BASE_DECLARE_FEATURE(kInitialExternalExtensions);
 #endif  // BUILDFLAG(ENABLE_EXTENSIONS)
 
-#if !BUILDFLAG(IS_ANDROID)
+#if !BUILDFLAG(IS_ANDROID) || true
 BASE_DECLARE_FEATURE(kMuteNotificationSnoozeAction);
 #endif
 

@@ -76,7 +76,9 @@ void BrowserInstantController::OnSearchEngineBaseURLChanged(
                                 ->GetSiteInstance()
                                 ->GetSecurityPrincipal();
     bool is_ntp = search::IsNewTabPageSecurityPrincipal(principal) ||
-                  search::IsThirdPartyNewTabPageSecurityPrincipal(principal);
+                  search::IsThirdPartyNewTabPageSecurityPrincipal(principal) ||
+                  principal.GetURL() == GURL("chrome-search://local-ntp/local-ntp.html") ||
+                  principal.GetURL() == GURL("chrome-search://local-ntp/new-ntp.html");
 
     if (!is_ntp) {
       InstantService* instant_service =
@@ -94,7 +96,7 @@ void BrowserInstantController::OnSearchEngineBaseURLChanged(
 
     // When default search engine is changed navigate to chrome://newtab which
     // will redirect to the new tab page associated with the search engine.
-    const GURL& url = chrome::ChromeUINewTabURLAsGURL();
+    GURL url("chrome-search://local-ntp/local-ntp.html");
     content::NavigationController::LoadURLParams params(url);
     params.should_replace_current_entry = true;
     params.referrer = content::Referrer();
