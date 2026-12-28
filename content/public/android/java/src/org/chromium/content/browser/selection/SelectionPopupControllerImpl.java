@@ -190,10 +190,6 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
     private final SettableNonNullObservableSupplier<Boolean> mIsActionBarShowingSupplier =
             ObservableSuppliers.createNonNull(false);
 
-    // Supplier of whether action bar is showing now.
-    private final ObservableSupplierImpl<Boolean> mIsActionBarShowingSupplier =
-            new ObservableSupplierImpl<>();
-
     // Bit field for mappings from menu item to a flag indicating it is allowed.
     private int mAllowedMenuItems;
 
@@ -1450,12 +1446,11 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
 
         // The selection coordinates are relative to the content viewport, but we need
         // coordinates relative to the containing View.
-        if (ContextUtils.getAppSharedPreferences().getBoolean("enable_bottom_toolbar", false))
-        viewSelectionRect.offset(
-                0, (int) mWebContents.getRenderCoordinates().getContentOffsetYPix() - (int) (60 * deviceScale));
-        else
-        viewSelectionRect.offset(
-                0, (int) mWebContents.getRenderCoordinates().getContentOffsetYPix());
+        int offsetY = (int) mWebContents.getRenderCoordinates().getContentOffsetYPix();
+        if (ContextUtils.getAppSharedPreferences().getBoolean("enable_bottom_toolbar", false)) {
+            offsetY -= (int) (60 * deviceScale);
+        }
+        viewSelectionRect.offset(0, offsetY);
         return viewSelectionRect;
     }
 
@@ -2221,11 +2216,6 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
 
     @Override
     public NonNullObservableSupplier<Boolean> isSelectActionBarShowingSupplier() {
-        return mIsActionBarShowingSupplier;
-    }
-
-    @Override
-    public ObservableSupplier<Boolean> isSelectActionBarShowingSupplier() {
         return mIsActionBarShowingSupplier;
     }
 
