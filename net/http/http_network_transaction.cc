@@ -2430,26 +2430,31 @@ void HttpNetworkTransaction::CacheNetErrorDetailsAndResetStream() {
 }
 
 HttpResponseHeaders* HttpNetworkTransaction::GetResponseHeaders() const {
-  std::string header_value_;
-  std::string header_value_1;
-  std::string header_value_2;
-  std::string header_value_3;
-
-  if (request_ != NULL
-      && (GetHostAndOptionalPort(request_->url) == "news.google.com" || GetHostAndOptionalPort(request_->url) == "consent.google.com" || GetHostAndOptionalPort(request_->url) == "d3ward.github.io"))
-  {
-     if (response_.headers && !response_.headers->GetNormalizedHeader(
-             "Access-Control-Allow-Origin", &header_value_))
-       response_.headers->AddHeader("Access-Control-Allow-Origin", "chrome-search://local-ntp");
-     if (response_.headers && !response_.headers->GetNormalizedHeader(
-             "Access-Control-Expose-Headers", &header_value_1))
-       response_.headers->AddHeader("Access-Control-Expose-Headers", "chrome-search://local-ntp");
-     if (response_.headers && !response_.headers->GetNormalizedHeader(
-             "Access-Control-Allow-Credentials", &header_value_2))
-       response_.headers->AddHeader("Access-Control-Allow-Credentials", "true");
-     if (response_.headers && !response_.headers->GetNormalizedHeader(
-             "X-Kiwi-Processed", &header_value_3))
-       response_.headers->AddHeader("X-Kiwi-Processed", "Yes");
+  if (request_ != nullptr) {
+    const std::string host = GetHostAndOptionalPort(request_->url);
+    if (host == "news.google.com" || host == "consent.google.com" ||
+        host == "d3ward.github.io") {
+      if (response_.headers) {
+        if (!response_.headers->GetNormalizedHeader(
+                "Access-Control-Allow-Origin")) {
+          response_.headers->AddHeader("Access-Control-Allow-Origin",
+                                       "chrome-search://local-ntp");
+        }
+        if (!response_.headers->GetNormalizedHeader(
+                "Access-Control-Expose-Headers")) {
+          response_.headers->AddHeader("Access-Control-Expose-Headers",
+                                       "chrome-search://local-ntp");
+        }
+        if (!response_.headers->GetNormalizedHeader(
+                "Access-Control-Allow-Credentials")) {
+          response_.headers->AddHeader("Access-Control-Allow-Credentials",
+                                       "true");
+        }
+        if (!response_.headers->GetNormalizedHeader("X-Kiwi-Processed")) {
+          response_.headers->AddHeader("X-Kiwi-Processed", "Yes");
+        }
+      }
+    }
   }
 
   return response_.headers.get();
@@ -2706,24 +2711,21 @@ bool HttpNetworkTransaction::ContentEncodingsValid() const {
   if (!HttpUtil::ParseContentEncoding(content_encoding, &used_encodings))
     return false;
 
-  std::string special_popads_header;
-  headers->GetNormalizedHeader("x-aab-ep", &special_popads_header);
-  if (special_popads_header.length() > 0) {
+  if (auto popads = headers->GetNormalizedHeader("x-aab-ep");
+      popads && !popads->empty()) {
     return false;
   }
 
-  std::string special_propeller_header;
-  headers->GetNormalizedHeader("Set-Cookie", &special_propeller_header);
-  if (special_propeller_header.length() > 0 && special_propeller_header.rfind("GL_GI6=", 0) == 0) {
+  if (auto propeller = headers->GetNormalizedHeader("Set-Cookie");
+      propeller && propeller->rfind("GL_GI6=", 0) == 0) {
     return false;
   }
 
-  std::string special_xss_header;
-  headers->GetNormalizedHeader("X-XSS-Protection", &special_xss_header);
+  auto xss_header = headers->GetNormalizedHeader("X-XSS-Protection");
 
-  std::string special_unknown_adserver_header;
-  headers->GetNormalizedHeader("Set-Cookie", &special_unknown_adserver_header);
-  if (special_unknown_adserver_header.length() > 0 && special_unknown_adserver_header.rfind("OAID=", 0) == 0 && special_xss_header.length() == 0) {
+  if (auto adserver = headers->GetNormalizedHeader("Set-Cookie");
+      adserver && adserver->rfind("OAID=", 0) == 0 &&
+      (!xss_header || xss_header->empty())) {
     return false;
   }
 
