@@ -750,12 +750,6 @@ public class ToolbarPhone extends ToolbarLayout
             } else if (handSpacer != null) {
                 ValueAnimator animator = ValueAnimator.ofInt(handSpacer.getHeight(), targetHeight);
                 animator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-                    @Override
-                    public void onAnimationUpdate(ValueAnimator valueAnimator) {
-                        LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) handSpacer.getLayoutParams();
-                        params.height = ((Integer) valueAnimator.getAnimatedValue());
-                        handSpacer.setLayoutParams(params);
-                    }
                 });
                 animator.setDuration(500);
                 animator.start();
@@ -2150,16 +2144,6 @@ public class ToolbarPhone extends ToolbarLayout
                 urlBar.getWidth());
     }
 
-    private ToolbarSnapshotState generateToolbarSnapshotState() {
-        return new ToolbarSnapshotState(getTint().getDefaultColor(),
-                mTabCountProvider.getTabCount(), mButtonData, mVisualState,
-                getToolbarDataProvider().getCurrentUrl(),
-                getToolbarDataProvider().getSecurityIconResource(false),
-                ImageViewCompat.getImageTintList(mHomeButton),
-                getMenuButtonCoordinator().isShowingUpdateBadge(),
-                getToolbarDataProvider().isPaintPreview(), getProgressBar().getProgress(),
-                mUnfocusedLocationBarLayoutWidth);
-    }
 
     @Override
     public void setLayoutUpdater(Runnable layoutUpdater) {
@@ -3959,12 +3943,5 @@ public class ToolbarPhone extends ToolbarLayout
             // Old IA: Show in toolbar except for NTP + SignInLevelUpButton which should hide it.
             return !(isNtp && isSignInLevelUp);
         }
-    }
-
-    @Override
-    @VisibleForTesting
-    public boolean isAnimationRunningForTesting() {
-        return mUrlFocusChangeInProgress || mBrandColorTransitionActive
-                || mOptionalButtonAnimationRunning;
     }
 }

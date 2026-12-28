@@ -1091,9 +1091,4 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
     void setMultiColumnSettingsForTesting(@Nullable MultiColumnSettings multiColumnSettings) {
         mMultiColumnSettings = multiColumnSettings;
     }
-
-    @Override
-    protected ModalDialogManager createModalDialogManager() {
-        return new ModalDialogManager(new AppModalPresenter(this), ModalDialogType.APP);
-    }
 }

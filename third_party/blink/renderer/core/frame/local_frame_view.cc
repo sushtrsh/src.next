@@ -1051,15 +1051,6 @@ gfx::SizeF LocalFrameView::SmallViewportSizeForViewportUnits() const {
   return layout_size;
 }
 
-gfx::SizeF LocalFrameView::LargeViewportSizeForViewportUnits() const {
-  auto* layout_view = GetLayoutView();
-  if (!layout_view)
-    return gfx::SizeF();
-
-  gfx::SizeF layout_size = SmallViewportSizeForViewportUnits();
-
-  return layout_size;
-}
 
 gfx::SizeF LocalFrameView::LargeViewportSizeForViewportUnits() const {
   auto* layout_view = GetLayoutView();
@@ -1729,10 +1720,6 @@ void LocalFrameView::LargeViewportUnitsChanged() {
   }
 }
 
-void LocalFrameView::DynamicViewportUnitsChanged() {
-  if (GetFrame().GetDocument())
-    GetFrame().GetDocument()->DynamicViewportUnitsChanged();
-}
 
 bool LocalFrameView::ShouldSetCursor() const {
   Page* page = GetFrame().GetPage();

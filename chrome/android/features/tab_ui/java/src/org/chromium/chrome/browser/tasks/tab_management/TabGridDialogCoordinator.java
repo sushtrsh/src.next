@@ -542,11 +542,6 @@ public class TabGridDialogCoordinator implements TabGridDialogMediator.DialogCon
 
     @Override
     public void prepareDialog() {
-        mTabListCoordinator.prepareTabGridDialogView();
-    }
-
-    @Override
-    public void prepareDialog() {
         mTabListCoordinator.prepareTabListView();
     }
 

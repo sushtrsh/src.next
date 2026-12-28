@@ -3636,10 +3636,6 @@ void StyleEngine::ClearKeyframeRules() {
   keyframes_rule_map_.clear();
 }
 
-void StyleEngine::ClearKeyframeRules() {
-  keyframes_rule_map_.clear();
-}
-
 void StyleEngine::UpdatePropertyRules(
     const ActiveStyleSheetVector& user_style_sheets,
     const ActiveStyleSheetVector& author_style_sheets) {
@@ -3785,17 +3781,6 @@ void StyleEngine::AddFontPaletteValuesRules(const RuleSet& rule_set) {
   }
 }
 
-void StyleEngine::AddFontPaletteValuesRules(const RuleSet& rule_set) {
-  const HeapVector<Member<StyleRuleFontPaletteValues>>
-      font_palette_values_rules = rule_set.FontPaletteValuesRules();
-  for (auto& rule : font_palette_values_rules) {
-    // TODO(https://crbug.com/1170794): Handle cascade layer reordering here.
-    font_palette_values_rule_map_.Set(
-        std::make_pair(rule->GetName(),
-                       String(rule->GetFontFamilyAsString()).FoldCase()),
-        rule);
-  }
-}
 
 void StyleEngine::AddPropertyRules(AtRuleCascadeMap& cascade_map,
                                    const RuleSet& rule_set,
