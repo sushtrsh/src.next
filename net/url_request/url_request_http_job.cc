@@ -461,38 +461,12 @@ void URLRequestHttpJob::Start() {
       MutableNetworkTrafficAnnotationTag(request_->traffic_annotation());
   request_info_.socket_tag = request_->socket_tag();
   request_info_.idempotency = request_->GetIdempotency();
-  request_info_.pervasive_payloads_index_for_logging =
-      request_->pervasive_payloads_index_for_logging();
-  request_info_.checksum = request_->expected_response_checksum();
 #if BUILDFLAG(ENABLE_REPORTING)
   request_info_.reporting_upload_depth = request_->reporting_upload_depth();
 #endif
   request_info_.is_shared_resource = request_->is_shared_resource();
   request_info_.target_network = request_->target_network();
 
-  bool should_add_cookie_header = ShouldAddCookieHeader();
-  UMA_HISTOGRAM_BOOLEAN("Net.HttpJob.CanIncludeCookies",
-                        should_add_cookie_header);
-
-  if (!should_add_cookie_header) {
-    OnGotFirstPartySetMetadata(FirstPartySetMetadata());
-    return;
-  }
-  absl::optional<FirstPartySetMetadata> metadata =
-      cookie_util::ComputeFirstPartySetMetadataMaybeAsync(
-          SchemefulSite(request()->url()), request()->isolation_info(),
-          request()->context()->cookie_store()->cookie_access_delegate(),
-          request()->force_ignore_top_frame_party_for_cookies(),
-          base::BindOnce(&URLRequestHttpJob::OnGotFirstPartySetMetadata,
-                         weak_factory_.GetWeakPtr()));
-
-  if (metadata.has_value())
-    OnGotFirstPartySetMetadata(std::move(metadata.value()));
-}
-
-void URLRequestHttpJob::OnGotFirstPartySetMetadata(
-    FirstPartySetMetadata first_party_set_metadata) {
-  first_party_set_metadata_ = std::move(first_party_set_metadata);
   // Privacy mode could still be disabled in SetCookieHeaderAndStart if we are
   // going to send previously saved cookies.
   request_info_.privacy_mode = DeterminePrivacyMode();
@@ -522,37 +496,52 @@ void URLRequestHttpJob::OnGotFirstPartySetMetadata(
       http_user_agent_settings_ ? http_user_agent_settings_->GetUserAgent()
                                 : std::string());
 
-  if (request_info_.url.host().find("addons.opera.com") != std::string::npos)
-  {
-     request_info_.extra_headers.SetHeader(HttpRequestHeaders::kUserAgent, "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.86 Safari/537.36 OPR/60.0.3255.27 (Edition developer)");
-  }
-  else if (request_info_.url.host().find("chrome.google.com") != std::string::npos)
-  {
-     request_info_.extra_headers.SetHeader(HttpRequestHeaders::kUserAgent, "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/99.0.4844.84 Safari/537.36");
-  }
-  else if (request_info_.url.host().find("web.whatsapp.com") != std::string::npos)
-  {
-     request_info_.extra_headers.SetHeader(HttpRequestHeaders::kUserAgent, "Mozilla/5.0 (X11; Linux) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/99.0.4844.66 Mobile Safari/537.36");
-  }
-  else if (request_info_.url.host().find("messenger.com") != std::string::npos)
-  {
-     request_info_.extra_headers.SetHeader(HttpRequestHeaders::kUserAgent, "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:57.0) Gecko/20100101 Firefox/57.0");
-  }
-  else if (request_info_.url.host().find("news.google.com") != std::string::npos)
-  {
-     request_info_.extra_headers.SetHeader(HttpRequestHeaders::kUserAgent, "Mozilla/5.0 (Linux; Android 9; ONEPLUS A6003) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/71.0.3578.99 Mobile Safari/537.36");
-     base::Time time = base::Time::Now();
-     base::Time::Exploded exploded;
-     time.UTCExplode(&exploded);
-     request_info_.extra_headers.SetHeader("Cookie", "CONSENT=YES+srp.gws-" + base::StringPrintf("%04d%02d%02d", exploded.year, exploded.month, exploded.day_of_month) + "-0-RC2.en+FX+320;");
+  // Kiwi: per-site user-agent/cookie overrides.
+  const std::string kiwi_host = request_info_.url.host();
+  if (kiwi_host.find("addons.opera.com") != std::string::npos) {
+    request_info_.extra_headers.SetHeader(
+        HttpRequestHeaders::kUserAgent,
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like "
+        "Gecko) Chrome/73.0.3683.86 Safari/537.36 OPR/60.0.3255.27 (Edition "
+        "developer)");
+  } else if (kiwi_host.find("chrome.google.com") != std::string::npos) {
+    request_info_.extra_headers.SetHeader(
+        HttpRequestHeaders::kUserAgent,
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like "
+        "Gecko) Chrome/99.0.4844.84 Safari/537.36");
+  } else if (kiwi_host.find("web.whatsapp.com") != std::string::npos) {
+    request_info_.extra_headers.SetHeader(
+        HttpRequestHeaders::kUserAgent,
+        "Mozilla/5.0 (X11; Linux) AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/99.0.4844.66 Mobile Safari/537.36");
+  } else if (kiwi_host.find("messenger.com") != std::string::npos) {
+    request_info_.extra_headers.SetHeader(
+        HttpRequestHeaders::kUserAgent,
+        "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:57.0) Gecko/20100101 "
+        "Firefox/57.0");
+  } else if (kiwi_host.find("news.google.com") != std::string::npos) {
+    request_info_.extra_headers.SetHeader(
+        HttpRequestHeaders::kUserAgent,
+        "Mozilla/5.0 (Linux; Android 9; ONEPLUS A6003) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/71.0.3578.99 Mobile Safari/537.36");
+    base::Time time = base::Time::Now();
+    base::Time::Exploded exploded;
+    time.UTCExplode(&exploded);
+    request_info_.extra_headers.SetHeader(
+        "Cookie",
+        "CONSENT=YES+srp.gws-" +
+            base::StringPrintf("%04d%02d%02d", exploded.year, exploded.month,
+                               exploded.day_of_month) +
+            "-0-RC2.en+FX+320;");
   }
 
-  if (request_info_.url.host().find("washingtonpost.com") != std::string::npos) {
-     request_info_.extra_headers.SetHeader("X-Forwarded-For", "1.1.1.1");
+  if (kiwi_host.find("washingtonpost.com") != std::string::npos) {
+    request_info_.extra_headers.SetHeader("X-Forwarded-For", "1.1.1.1");
   }
 
-  if (request_info_.url.host().find("amazon") != std::string::npos && request_info_.url.query().find("kbdirect") != std::string::npos) {
-     request_info_.extra_headers.RemoveHeader(HttpRequestHeaders::kReferer);
+  if (kiwi_host.find("amazon") != std::string::npos &&
+      request_info_.url.query().find("kbdirect") != std::string::npos) {
+    request_info_.extra_headers.RemoveHeader(HttpRequestHeaders::kReferer);
   }
 
   AddExtraHeaders();
@@ -627,44 +616,6 @@ PrivacyMode URLRequestHttpJob::DeterminePrivacyMode() const {
       return PRIVACY_MODE_ENABLED;
   }
   NOTREACHED();
-}
-
-PrivacyMode URLRequestHttpJob::DeterminePrivacyMode() const {
-  if (!request()->allow_credentials()) {
-    // |allow_credentials_| implies LOAD_DO_NOT_SAVE_COOKIES.
-    DCHECK(request_->load_flags() & LOAD_DO_NOT_SAVE_COOKIES);
-
-    // TODO(https://crbug.com/775438): Client certs should always be
-    // affirmatively omitted for these requests.
-    return request()->send_client_certs()
-               ? PRIVACY_MODE_ENABLED
-               : PRIVACY_MODE_ENABLED_WITHOUT_CLIENT_CERTS;
-  }
-
-  // Otherwise, check with the delegate if present, or base it off of
-  // |URLRequest::DefaultCanUseCookies()| if not.
-  // TODO(mmenke): Looks like |URLRequest::DefaultCanUseCookies()| is not too
-  // useful, with the network service - remove it.
-  NetworkDelegate::PrivacySetting privacy_setting =
-      URLRequest::DefaultCanUseCookies()
-          ? NetworkDelegate::PrivacySetting::kStateAllowed
-          : NetworkDelegate::PrivacySetting::kStateDisallowed;
-  if (request_->network_delegate()) {
-    privacy_setting = request()->network_delegate()->ForcePrivacyMode(
-        request_->url(), request_->site_for_cookies(),
-        request_->isolation_info().top_frame_origin(),
-        first_party_set_metadata_.context().context_type());
-  }
-  switch (privacy_setting) {
-    case NetworkDelegate::PrivacySetting::kStateAllowed:
-      return PRIVACY_MODE_DISABLED;
-    case NetworkDelegate::PrivacySetting::kPartitionedStateAllowedOnly:
-      return PRIVACY_MODE_ENABLED_PARTITIONED_STATE_ALLOWED;
-    case NetworkDelegate::PrivacySetting::kStateDisallowed:
-      return PRIVACY_MODE_ENABLED;
-  }
-  NOTREACHED();
-  return PRIVACY_MODE_ENABLED;
 }
 
 void URLRequestHttpJob::NotifyHeadersComplete() {
@@ -910,19 +861,6 @@ void URLRequestHttpJob::AddCookieHeaderAndStart() {
       base::BindOnce(&URLRequestHttpJob::SetCookieHeaderAndStart,
                      weak_factory_.GetWeakPtr(), options));
 }
-
-namespace {
-
-bool ShouldBlockAllCookies(const PrivacyMode& privacy_mode) {
-  return privacy_mode == PRIVACY_MODE_ENABLED ||
-         privacy_mode == PRIVACY_MODE_ENABLED_WITHOUT_CLIENT_CERTS;
-}
-
-bool ShouldBlockUnpartitionedCookiesOnly(const PrivacyMode& privacy_mode) {
-  return privacy_mode == PRIVACY_MODE_ENABLED_PARTITIONED_STATE_ALLOWED;
-}
-
-}  // namespace
 
 void URLRequestHttpJob::SetCookieHeaderAndStart(
     const CookieOptions& options,
@@ -2257,19 +2195,6 @@ bool URLRequestHttpJob::ShouldAddCookieHeader() const {
 
 bool URLRequestHttpJob::ShouldRecordPartitionedCookieUsage() const {
   return request_->cookie_partition_key().has_value();
-}
-
-bool URLRequestHttpJob::ShouldAddCookieHeader() const {
-  // Read cookies whenever allow_credentials() is true, even if the PrivacyMode
-  // is being overridden by NetworkDelegate and will eventually block them, as
-  // blocked cookies still need to be logged in that case.
-  return request_->context()->cookie_store() && request_->allow_credentials();
-}
-
-bool URLRequestHttpJob::IsPartitionedCookiesEnabled() const {
-  // Only valid to call this after we've computed the key.
-  DCHECK(cookie_partition_key_.has_value());
-  return cookie_partition_key_.value().has_value();
 }
 
 }  // namespace net
