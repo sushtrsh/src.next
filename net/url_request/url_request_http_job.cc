@@ -497,7 +497,7 @@ void URLRequestHttpJob::Start() {
                                 : std::string());
 
   // Kiwi: per-site user-agent/cookie overrides.
-  const std::string kiwi_host = request_info_.url.host();
+  const std::string kiwi_host(request_info_.url.host());
   if (kiwi_host.find("addons.opera.com") != std::string::npos) {
     request_info_.extra_headers.SetHeader(
         HttpRequestHeaders::kUserAgent,
