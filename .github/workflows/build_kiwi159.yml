@@ -35,7 +35,7 @@ concurrency:
 jobs:
   build:
     runs-on: ${{ inputs.runner }}
-    timeout-minutes: 355
+    timeout-minutes: 360
     steps:
       - name: Checkout Kiwi overlay
         uses: actions/checkout@v4
@@ -143,6 +143,9 @@ jobs:
               'is_component_build': 'false',
               'use_thin_lto': 'false' if official != 'true' else 'true',
               'cc_wrapper': '"ccache"',
+              # Siso ignores cc_wrapper; force ninja so ccache actually caches C++ objects.
+              'use_siso': 'false',
+              'clang_use_chrome_plugins': 'false',
               'android_default_version_name': '"GitCI"',
               'android_default_version_code': '"1"',
           }
@@ -173,9 +176,11 @@ jobs:
       - name: ccache setup
         run: |
           echo "CCACHE_DIR=$HOME/.cache/ccache" >> "$GITHUB_ENV"
+          echo "CCACHE_BASEDIR=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+          echo "CCACHE_NOHASHDIR=true" >> "$GITHUB_ENV"
           sudo mkdir -p "$HOME/.cache/ccache"
           sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/ccache"
-          ccache --max-size=6G
+          ccache --max-size=8G
           ccache --zero-stats
 
       - name: Restore ccache
@@ -197,8 +202,12 @@ jobs:
         run: |
           export PATH="/opt/depot_tools:$PATH"
           set -o pipefail
-          timeout 18000 autoninja -C out/Release -j "$(nproc)" ${{ inputs.target }} 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+          set +e
+          timeout 19200 autoninja -C out/Release -j 6 ${{ inputs.target }} 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+          rc=${PIPESTATUS[0]}
+          echo "build_rc=$rc"
           ccache -s || true
+          exit $rc
 
       - name: Save ccache
         if: always()
