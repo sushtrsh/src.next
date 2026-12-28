@@ -197,7 +197,15 @@ jobs:
         run: |
           export PATH="/opt/depot_tools:$PATH"
           set -o pipefail
-          autoninja -C out/Release -j "$(nproc)" ${{ inputs.target }} 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+          timeout 18000 autoninja -C out/Release -j "$(nproc)" ${{ inputs.target }} 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+          ccache -s || true
+
+      - name: Save ccache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ inputs.chromium_version }}-${{ inputs.target_cpu }}-${{ github.run_id }}
 
       - name: Upload build log
         if: always()
